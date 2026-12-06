@@ -15,6 +15,7 @@ packages:
   - ddcutil
   - sedutil
   - iperf3
+  - nmap
   - fio
 
   # System libraries & compatibility
