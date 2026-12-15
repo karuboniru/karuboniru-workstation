@@ -44,7 +44,7 @@ jobs:
         env:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           QUAY_USER: ${{ vars.QUAY_USER }}
           QUAY_PASSWORD: ${{ secrets.QUAY_PASSWORD }}
           image: ${{ github.repository }}
@@ -57,6 +57,6 @@ jobs:
           #   rm -rf /host/$i || true
           # done
           # df -h /host
-          skopeo login -u $username -p $password $registry
+          printf '%s\n' "$GITHUB_TOKEN" | skopeo login --username "$username" --password-stdin "$registry"
           printf '%s\n' "$QUAY_PASSWORD" | skopeo login --username "$QUAY_USER" --password-stdin quay.io
           bash scripts/publish-image.sh

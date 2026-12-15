@@ -6,10 +6,25 @@ work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 
 download() {
-    curl --fail --location --silent --show-error --retry 3 --output "$2" "$1"
+    local url=$1 output=$2 status=0
+    shift 2
+    curl --fail --location --silent --show-error --retry 3 \
+        --dump-header "$work/headers" --output "$output" "$@" "$url" || status=$?
+    # Redirects can contain signed URLs. Log only rate limit diagnostics.
+    if [[ -s $work/headers ]]; then
+        awk 'tolower($1) ~ /^(x-ratelimit-(limit|remaining|used|reset|resource)|retry-after):$/ {
+            sub(/\r$/, ""); print
+        }' "$work/headers" >&2
+    fi
+    return "$status"
 }
 
-download https://api.github.com/repos/felixonmars/fcitx5-pinyin-zhwiki/releases/latest "$work/release.json"
+release=https://api.github.com/repos/felixonmars/fcitx5-pinyin-zhwiki/releases/latest
+if [[ -n ${GITHUB_TOKEN:-} ]]; then
+    download "$release" "$work/release.json" --header @- <<< "Authorization: Bearer $GITHUB_TOKEN"
+else
+    download "$release" "$work/release.json"
+fi
 jq -er '.assets[] | select(.name | endswith(".dict")) | .browser_download_url' \
     "$work/release.json" > "$work/urls"
 
