@@ -79,3 +79,6 @@ postprocess:
     sed -E -i --follow-symlinks \
       '/^[[:space:]]*#/! s@([[:space:]])([^[:space:]]*/)?pam_gnome_keyring\.so([[:space:]].*)?$@\1pam_permit.so@' \
       /etc/pam.d/*
+
+    rm -rf /etc/grid-security
+    ln -s /cvmfs/grid.cern.ch/etc/grid-security /etc
