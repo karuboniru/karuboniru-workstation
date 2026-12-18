@@ -54,6 +54,7 @@ repos:
   - dummy
   - pythia6
   - agent-vm
+  - copr:copr.fedorainfracloud.org:yanqiyu:dsh
   - NetBird
   # - llvm-snapshot
   # - llvm-snapshot-rundep
@@ -67,6 +68,14 @@ repo-packages:
       - zed
       - typst
       - typst-zsh-completion
+  - repo: copr:copr.fedorainfracloud.org:yanqiyu:dsh
+    packages:
+      - dsh-office
+      - dsh-cli
+      - dsh-speech
+      - dsh-shared
+      - dsh-python
+      - dsh-desktop
 
 postprocess:
   - |
