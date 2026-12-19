@@ -4,7 +4,7 @@
 
 Personal custom Fedora Silverblue (bootc) base image configuration.
 
-Images are built via GitHub Actions and pushed to `ghcr.io/karuboniru/karuboniru-workstation`.
+GitHub Actions uses the previous image from `quay.io/karuboniru/karuboniru-workstation` as the build reference and publishes new images only to that repository.
 
 ## Building
 

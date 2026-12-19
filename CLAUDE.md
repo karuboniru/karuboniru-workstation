@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A personal custom Fedora Silverblue (rpm-ostree/bootc) base image configuration, forked from the official Fedora Atomic Desktops manifest repo. The active, maintained definition is **`karuboniru-packages.yaml`** — most other variant YAMLs (kinoite, sway, budgie, etc.) have been removed from this fork and exist only in git history.
 
-Images are built via GitHub Actions (`.github/workflows/docker-publish.yml`) and pushed to `ghcr.io`. The `COMPOSEFILE` GitHub Actions variable controls which compose file is used (currently `karuboniru-packages.yaml`).
+GitHub Actions (`.github/workflows/docker-publish.yml`) uses `quay.io/karuboniru/karuboniru-workstation` for both the previous build reference and publication. The `COMPOSEFILE` GitHub Actions variable controls which compose file is used (currently `karuboniru-packages.yaml`).
 
 ## How builds work
 

@@ -22,8 +22,6 @@ jobs:
         - /:/host:rw
     permissions:
       contents: read
-      packages: write
-      id-token: write
 
     steps:
       - name: Checkout repository
@@ -39,12 +37,8 @@ jobs:
 
       - name: Build
         env:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           QUAY_USER: ${{ vars.QUAY_USER }}
           QUAY_PASSWORD: ${{ secrets.QUAY_PASSWORD }}
-          image: ${{ github.repository }}
           tag: ${{ github.ref_name }}
           composefile: ${{ vars.COMPOSEFILE }}
         run: |
@@ -54,6 +48,5 @@ jobs:
             rm -rf /host/$i || true
           done
           df -h /host
-          printf '%s\n' "$GITHUB_TOKEN" | skopeo login --username "$username" --password-stdin "$registry"
           printf '%s\n' "$QUAY_PASSWORD" | skopeo login --username "$QUAY_USER" --password-stdin quay.io
           bash scripts/publish-image.sh --force-nocache
