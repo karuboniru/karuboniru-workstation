@@ -9,6 +9,7 @@ packages:
   - ykclient
   - ykpers
   - yubikey-manager
+  - openssh-askpass
   - openssl
   - cargo-credential-oo7
   - git-credential-oo7
