@@ -14,7 +14,6 @@ packages:
   - root-matrix
   - root-mathcore
   - root-minuit
-  - root-multiproc
   - root-net
   - root-physics
   - root-tree
@@ -44,6 +43,7 @@ packages:
   - root-genetic
   - root-geom-builder
   - root-geom-painter
+  - root-geom-vecgeom
   - root-geom-webviewer
   - root-graf-gpadv7
   - root-graf-gviz
@@ -66,18 +66,16 @@ packages:
   - root-gui-recorder
   - root-gui-webdisplay
   - root-gui-webgui6
+  - root-gui-qt6canvas
   - root-gui-qt6webdisplay
   - root-hist-factory
   - root-io-dcache
-  - root-io-sql
   - root-io-xml
   - root-io-xmlparser
   - root-mlp
   - root-montecarlo-pythia8
-  - root-net-auth
   - root-net-http
   - root-net-httpsniff
-  - root-net-rpdutils
   - root-quadp
   - root-roofit
   - root-roofit-batchcompute
