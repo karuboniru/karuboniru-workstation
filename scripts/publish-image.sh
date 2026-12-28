@@ -49,6 +49,9 @@ if [[ -e $work/changed ]]; then
     source="oci:$work/image"
     rpm-ostree compose container-encapsulate --repo=cache/repo --max-layers=256 \
         "${packing_args[@]}" "$(<"$work/commit")" "$source"
+    if [[ -s $work/manifest ]]; then
+        mv "$work/manifest" "$work/previous"
+    fi
     skopeo inspect --raw "$source" >"$work/manifest"
 elif is_chunked "$work/manifest"; then
     echo "Inputs unchanged; $target is up to date."
@@ -58,30 +61,44 @@ else
     source=${previous:?Missing previous image}
 fi
 
-skopeo copy --retry-times 4 --format oci --dest-compress \
-    --dest-compress-format=zstd:chunked --dest-force-compress-format \
-    "$source" "dir:$work/chunked"
+publish() {
+    # Recompression replaces layer annotations. Keep rpm-ostree's layer metadata
+    # (including ostree.components for future builds) alongside the new TOC data.
+    local manifest="$1/manifest.json"
+    jq --slurpfile src "$work/manifest" '
+        if .config.digest != $src[0].config.digest or (.layers | length) != ($src[0].layers | length)
+        then error("Image configuration or layer count changed during compression") else . end
+        | .layers |= (to_entries | map(
+            .key as $i | .value | .annotations = (
+                ($src[0].layers[$i].annotations // {} | with_entries(
+                    select(.key | startswith("io.github.containers.zstd-chunked.") | not)
+                )) + .annotations
+            )
+        ))
+    ' "$manifest" >"$work/merged" || return 1
+    mv "$work/merged" "$manifest" || return 1
+    if ! is_chunked "$manifest"; then
+        echo "Expected zstd:chunked metadata on every layer of $target" >&2
+        return 1
+    fi
 
-# Recompression replaces layer annotations. Keep rpm-ostree's layer metadata
-# (including ostree.components for future builds) alongside the new TOC data.
-manifest="$work/chunked/manifest.json"
-jq --slurpfile src "$work/manifest" '
-    if .config.digest != $src[0].config.digest or (.layers | length) != ($src[0].layers | length)
-    then error("Image configuration or layer count changed during compression") else . end
-    | .layers |= (to_entries | map(
-        .key as $i | .value | .annotations = (
-            ($src[0].layers[$i].annotations // {} | with_entries(
-                select(.key | startswith("io.github.containers.zstd-chunked.") | not)
-            )) + .annotations
-        )
-    ))
-' "$manifest" >"$work/merged"
-mv "$work/merged" "$manifest"
-if ! is_chunked "$manifest"; then
-    echo "Expected zstd:chunked metadata on every layer of $target" >&2
-    exit 1
+    skopeo copy --retry-times 4 --preserve-digests "dir:$1" "$target"
+}
+
+# Skopeo checks for exact digest matches at the destination before opening
+# local blobs. If a referenced blob is missing, retry with a complete image.
+if [[ -s $work/previous ]] && is_chunked "$work/previous" &&
+    python3 scripts/incremental-compress.py "$work" && publish "$work/sparse"; then
+    manifest="$work/sparse/manifest.json"
+    echo "Published using incremental compression."
+else
+    echo "Using full image compression."
+    rm -rf -- "$work/subset" "$work/sparse"
+    skopeo copy --retry-times 4 --format oci --dest-compress \
+        --dest-compress-format=zstd:chunked --dest-force-compress-format \
+        "$source" "dir:$work/chunked"
+    publish "$work/chunked"
+    manifest="$work/chunked/manifest.json"
 fi
-
-skopeo copy --retry-times 4 --preserve-digests "dir:$work/chunked" "$target"
 skopeo inspect --raw --retry-times 4 "$target" >"$work/published"
 cmp "$manifest" "$work/published"

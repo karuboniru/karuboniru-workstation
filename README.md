@@ -16,6 +16,10 @@ podman unshare -- rpm-ostree compose tree --repo repo --cachedir=cache --unified
 
 Production builds happen in GitHub Actions using `scripts/publish-image.sh`. It publishes OCI images with `zstd:chunked` layers and verifies the layer annotations on the registry.
 
+When a build changes, the publisher matches uncompressed layer digests (`rootfs.diff_ids`) against the previous image in the same repository. It compresses only changed layers and reuses existing blobs with the new build’s OSTree annotations. If reuse fails, the publisher retries with a fully compressed image. Look for `Reusing N/M layers` and `Published using incremental compression` in the build log.
+
+Run `python3 tests/test-incremental.py` with Python 3.10+, Skopeo and zstd to test layer reuse locally without contacting a registry.
+
 ## Boot console
 
 [Bootvine](https://copr.fedorainfracloud.org/coprs/yanqiyu/bootvine/) uses the kernel console on tty12 from the initramfs through graphical login and again at shutdown. It starts by default without extra kernel arguments. Plymouth stays installed but its splash services are masked. Interactive virtual terminals still use kmscon.
