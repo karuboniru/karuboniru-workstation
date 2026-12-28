@@ -22,7 +22,9 @@ Production builds happen in GitHub Actions using `scripts/publish-image.sh`. It 
 
 The image sets the console font to Terminus 16×32 (`ter-v32n`). Existing machines may retain a local `FONT=` setting in `/etc/vconsole.conf` after an upgrade. The initramfs uses the copy built into the image.
 
-After booting the image, run `sudo bootvine health` and check `journalctl -b -u bootvine.service -u systemd-vconsole-setup.service`. To inspect the previous shutdown, use `journalctl -b -1 -u bootvine-shutdown.service`.
+The Fedora RPM starts `bootvine-initrd.service` after console setup. After switching root, systemd starts a fresh `bootvine.service` to take over tty12 under the host SELinux policy.
+
+After booting the image, run `sudo bootvine health`. Check `journalctl -b -u bootvine-initrd.service -u bootvine.service -u systemd-vconsole-setup.service` for `released the console` followed by `received the console`. To inspect the previous shutdown, use `journalctl -b -1 -u bootvine-shutdown.service`.
 
 ## Repository structure
 

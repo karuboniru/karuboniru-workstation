@@ -14,20 +14,14 @@ postprocess:
     #!/usr/bin/env bash
     set -euo pipefail
 
-    # The RPM enables Bootvine in the initrd. Keep early KMS when omitting Plymouth.
+    # Dracut enables the initrd viewer. Only that viewer waits for vconsole setup.
+    test -s /usr/lib/systemd/system/bootvine-initrd.service
+
+    # Keep early KMS when omitting Plymouth.
     install -d /usr/lib/dracut/dracut.conf.d
     cat > /usr/lib/dracut/dracut.conf.d/30-bootvine.conf <<'EOF'
     add_dracutmodules+=" drm i18n "
     omit_dracutmodules+=" plymouth "
-    install_items+=" /usr/lib/systemd/system/bootvine.service.d/console.conf "
-    EOF
-
-    # Plymouth used to pull in virtual console setup before drawing the splash.
-    install -d /usr/lib/systemd/system/bootvine.service.d
-    cat > /usr/lib/systemd/system/bootvine.service.d/console.conf <<'EOF'
-    [Unit]
-    Wants=systemd-vconsole-setup.service
-    After=systemd-vconsole-setup.service
     EOF
 
     # Dracut's i18n module copies this file and the console fonts into the initrd.
