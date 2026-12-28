@@ -6,6 +6,7 @@ packages:
   - htop
   - wireguard-tools
   - netbird
+  - netbird-selinux
   - netbird-ui
   - git
   - git-lfs
