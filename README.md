@@ -16,6 +16,14 @@ podman unshare -- rpm-ostree compose tree --repo repo --cachedir=cache --unified
 
 Production builds happen in GitHub Actions using `scripts/publish-image.sh`. It publishes OCI images with `zstd:chunked` layers and verifies the layer annotations on the registry.
 
+## Boot console
+
+[Bootvine](https://copr.fedorainfracloud.org/coprs/yanqiyu/bootvine/) uses the kernel console on tty12 from the initramfs through graphical login and again at shutdown. It starts by default without extra kernel arguments. Plymouth stays installed but its splash services are masked. Interactive virtual terminals still use kmscon.
+
+The image sets the console font to Terminus 16×32 (`ter-v32n`). Existing machines may retain a local `FONT=` setting in `/etc/vconsole.conf` after an upgrade. The initramfs uses the copy built into the image.
+
+After booting the image, run `sudo bootvine health` and check `journalctl -b -u bootvine.service -u systemd-vconsole-setup.service`. To inspect the previous shutdown, use `journalctl -b -1 -u bootvine-shutdown.service`.
+
 ## Repository structure
 
 - `karuboniru-packages.yaml` — root treefile defining this custom image

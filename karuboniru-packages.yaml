@@ -9,6 +9,7 @@ include:
   - manifests/packages/virtualization.yaml
   - manifests/packages/desktop.yaml
   - manifests/packages/texlive-perl.yaml
+  - manifests/features/bootvine.yaml
   - manifests/features/root-pythia6.yaml
   - manifests/features/cvmfs.yaml
   - manifests/features/evtgen.yaml
@@ -81,6 +82,10 @@ postprocess:
   - |
     systemctl enable sshd.socket
     systemctl enable rpm-ostreed-automatic.timer
+    # Mask Plymouth's static units after the base manifest resets /etc/systemd/system.
+    systemctl mask plymouth-start.service plymouth-quit.service plymouth-quit-wait.service \
+      plymouth-read-write.service plymouth-switch-root-initramfs.service \
+      plymouth-halt.service plymouth-kexec.service plymouth-poweroff.service plymouth-reboot.service
     rm /etc/grub.d/30_os-prober
     sudo ln -sfn /usr/lib/systemd/system/kmsconvt@.service /etc/systemd/system/autovt@.service
 

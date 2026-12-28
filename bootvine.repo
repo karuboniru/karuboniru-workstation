@@ -1,0 +1,8 @@
+[copr:copr.fedorainfracloud.org:yanqiyu:bootvine]
+name=Copr repo for bootvine owned by yanqiyu
+baseurl=https://download.copr.fedorainfracloud.org/results/yanqiyu/bootvine/fedora-$releasever-$basearch/
+enabled=1
+gpgcheck=1
+gpgkey=https://download.copr.fedorainfracloud.org/results/yanqiyu/bootvine/pubkey.gpg
+skip_if_unavailable=False
+includepkgs=bootvine

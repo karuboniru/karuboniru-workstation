@@ -1,0 +1,44 @@
+repos:
+  - copr:copr.fedorainfracloud.org:yanqiyu:bootvine
+
+repo-packages:
+  - repo: copr:copr.fedorainfracloud.org:yanqiyu:bootvine
+    packages:
+      - bootvine
+
+packages:
+  - terminus-fonts-console
+
+postprocess:
+  - |
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    # The RPM enables Bootvine in the initrd. Keep early KMS when omitting Plymouth.
+    install -d /usr/lib/dracut/dracut.conf.d
+    cat > /usr/lib/dracut/dracut.conf.d/30-bootvine.conf <<'EOF'
+    add_dracutmodules+=" drm i18n "
+    omit_dracutmodules+=" plymouth "
+    install_items+=" /usr/lib/systemd/system/bootvine.service.d/console.conf "
+    EOF
+
+    # Plymouth used to pull in virtual console setup before drawing the splash.
+    install -d /usr/lib/systemd/system/bootvine.service.d
+    cat > /usr/lib/systemd/system/bootvine.service.d/console.conf <<'EOF'
+    [Unit]
+    Wants=systemd-vconsole-setup.service
+    After=systemd-vconsole-setup.service
+    EOF
+
+    # Dracut's i18n module copies this file and the console fonts into the initrd.
+    test -s /usr/lib/kbd/consolefonts/ter-v32n.psf.gz
+    touch /etc/vconsole.conf
+    sed -i '/^FONT=/d' /etc/vconsole.conf
+    echo 'FONT=ter-v32n' >> /etc/vconsole.conf
+
+    # The base manifest runs preset-all after this script.
+    install -d /usr/lib/systemd/system-preset
+    cat > /usr/lib/systemd/system-preset/80-bootvine.preset <<'EOF'
+    enable bootvine.service
+    enable bootvine-shutdown.service
+    EOF
