@@ -15,6 +15,9 @@ postprocess:
     cat > /usr/lib/dracut/dracut.conf.d/20-atomic-nohostonly.conf << 'EOF'
     # Default model is server-side generated initramfs
     hostonly=no
+    # Keep other DRM drivers while avoiding the large NVIDIA firmware blobs.
+    omit_drivers+=" nouveau "
+    omit_dracutmodules+=" rdma nvdimm "
     EOF
 
   - |
